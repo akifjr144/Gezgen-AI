@@ -1,0 +1,6 @@
+{
+  "name": "Gezegen Okulu",
+  "description": "5-12. sınıf ve YKS öğrencileri için Nova yapay zeka öğretmenli, günlük tekrarlı, rozetli ve tam entegre eğitim platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
