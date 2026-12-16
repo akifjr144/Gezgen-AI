@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import twilio from 'twilio';
 import { mutateStore } from '../db/store.ts';
+import { getConfiguredAppUrl } from '../utils/appUrl.ts';
 
 const { validateRequest } = twilio;
 
@@ -144,9 +145,7 @@ export async function sendTransactionalSms(params: {
   try {
     if (cfg.active === 'twilio') {
       const client = twilio(cfg.accountSid, cfg.authToken);
-      const appUrl = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '')
-        .trim()
-        .replace(/\/$/, '');
+      const appUrl = getConfiguredAppUrl();
       const statusCallback =
         appUrl && appUrl.startsWith('https://')
           ? `${appUrl}/api/webhooks/twilio/status`

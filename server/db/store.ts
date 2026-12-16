@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 export interface UserStatsEntry {
@@ -192,7 +193,9 @@ export interface StoreData {
   duels: Record<string, DuelRoom>;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'gezegen-okulu-data')
+  : path.resolve(process.cwd(), '.data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
 const EMPTY_STORE: StoreData = {
@@ -211,8 +214,8 @@ let writeChain: Promise<unknown> = Promise.resolve();
 
 async function ensureLoaded(): Promise<StoreData> {
   if (cache) return cache;
-  await fs.mkdir(DATA_DIR, { recursive: true });
   try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
     const raw = await fs.readFile(STORE_PATH, 'utf8');
     const parsed = JSON.parse(raw) as Partial<StoreData>;
     cache = {
@@ -233,10 +236,14 @@ async function ensureLoaded(): Promise<StoreData> {
 }
 
 async function persist(data: StoreData): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmpPath = STORE_PATH + '.tmp';
-  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  await fs.rename(tmpPath, STORE_PATH);
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tmpPath = STORE_PATH + '.tmp';
+    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+    await fs.rename(tmpPath, STORE_PATH);
+  } catch {
+    // Keep operating from in-memory cache if runtime filesystem is read-only
+  }
 }
 
 export async function readStore(): Promise<StoreData> {

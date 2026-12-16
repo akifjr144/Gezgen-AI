@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import Stripe from 'stripe';
 import { mutateStore, readStore, type OrderRecord, type StoreData, type UserRecord } from '../db/store.ts';
 import { sendTransactionalEmail } from './emailService.ts';
+import { getConfiguredAppUrl } from '../utils/appUrl.ts';
 
 export interface CatalogItem {
   id: string;
@@ -118,9 +119,7 @@ export function getPaymentDiagnostics() {
 }
 
 function resolveAppUrl(originHeader?: string): string {
-  const envUrl = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '')
-    .trim()
-    .replace(/\/$/, '');
+  const envUrl = getConfiguredAppUrl();
   if (envUrl) return envUrl;
   if (originHeader && /^https?:\/\//i.test(originHeader)) {
     return originHeader.replace(/\/$/, '');
